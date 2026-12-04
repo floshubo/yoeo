@@ -46,7 +46,9 @@ try {
  await button('Go back').click();await screen('home');
  await scan();await page.getByRole('button',{name:/Show all results/}).first().click();
  // Saving never asks for a YOEO account or a subscription: results stay on the device.
- await button('Save results').click();await screen('saved');
+ await button('Save results').click();await screen('save-results');
+ await button('Save on this device').click();await screen('home');
+ await page.getByRole('navigation').getByRole('button',{name:'Profile',exact:true}).click();await button('Saved Results').click();await screen('saved');
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('yoeo-reports')||'[]').length),1);
  assert.equal(await page.getByRole('dialog').count(),0);
  await page.getByRole('tab',{name:'Critical',exact:true}).click();await page.getByRole('heading',{name:'Test menu'}).click();await screen('results');

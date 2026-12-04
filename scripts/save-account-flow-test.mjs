@@ -37,10 +37,12 @@ try{
  await page.getByRole('button',{name:/Show all results/}).first().click();
  // Guests save on the device: no sign-in request and no paywall.
  await page.getByRole('button',{name:'Save results'}).click();
- await page.getByRole('heading',{name:'Saved Results'}).waitFor();
+ await page.getByRole('heading',{name:'Save your results'}).waitFor();
  assert.equal(await page.getByRole('heading',{name:/Sign in|Subscription|Choose a plan/}).count(),0);
+ assert.equal(await page.getByRole('button',{name:'Sign in to sync across devices',exact:true}).count(),1);
+ await page.getByRole('button',{name:'Save on this device',exact:true}).click();
+ await page.locator('.screen-home').waitFor();
  assert.equal(await savedCount(),1);
- assert.equal(await page.getByRole('heading',{name:'Test menu'}).count(),1);
  // A YOEO account stays optional and can be skipped from the account screen.
  await page.getByRole('navigation').getByRole('button',{name:'Profile',exact:true}).click();
  await page.getByRole('button',{name:'Sign in or create account',exact:true}).click();

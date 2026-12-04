@@ -129,7 +129,8 @@ await page
 await page.getByRole("button", { name: /Show all results/ }).click();
 await page.screenshot({ path: "test-results/results.png" });
 await page.getByRole("button", { name: "Save results", exact: true }).click();
-await page.getByRole("heading", { name: "Saved Results" }).waitFor();
+await page.getByRole("button", { name: "Save on this device", exact: true }).click();
+await page.locator(".screen-home").waitFor();
 await page
   .getByRole("navigation")
   .getByRole("button", { name: "Profile", exact: true })

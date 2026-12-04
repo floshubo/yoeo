@@ -297,13 +297,30 @@ export default function App() {
     setUpgradeFlow(false);
     reset('saved');
   }
+  // Signed-out users choose how to save. Both options save on this device first, so signing in
+  // is never required to keep a result (App Review 5.1.1(v)); signing in only adds cloud sync.
+  const [pendingSave,setPendingSave]=useState<Report|null>(null);
   async function saveReport(r: Report) {
     if (saveLock.current) return;
+    if (!signedIn) {setPendingSave(r);navigate('save-results');return;}
     saveLock.current = true; setCheckingSave(true);
     try {
       finishSave(r);
     } catch {setToast('Could not save results. Please try again.');}
     finally {saveLock.current = false; setCheckingSave(false);}
+  }
+  function saveOnDevice() {
+    if (!pendingSave || !persistReport(pendingSave)) return;
+    setPendingSave(null);
+    reset('home');
+  }
+  function saveAndSignIn() {
+    if (!pendingSave || !persistReport(pendingSave)) return;
+    setPendingSave(null);
+    // After sign-in the account sync uploads results saved on this device; then show them.
+    sessionStorage.setItem('yoeo-account-return','saved');setAccountReturn('saved');
+    setAccountMode('signin');
+    go('account', true);
   }
   function completeUpgrade() {
     setScanUsage(null);
@@ -674,7 +691,21 @@ export default function App() {
       )}
       {<div hidden={screen !== "saved"} style={{height:'100%'}}><SavedReports reports={saved} onBack={back} avatar={shownAvatar} navigate={navigate} onOpen={r=>{setReport(r);setFromSaved(true);navigate('results');}} onDelete={deleteSavedReport}/></div>}
       {screen === 'account' && (authReady?<Account signedIn={signedIn} initialMode={accountMode} onAuthChange={setSignedIn} onBack={()=>{sessionStorage.removeItem('yoeo-account-return');setAccountReturn(null);back();}}/>:<div className="page account-page"><Topbar title="Account" onBack={back}/><div className="scroll-body padded account-content"><p role="status">Completing sign in…</p></div></div>)}
-      {screen === 'reset-password' && <ResetPassword onBack={back} onSignIn={()=>navigate('account')}/>}
+      {screen === 'save-results' && <div className="page account-page save-choice-page">
+        <Topbar title={t('Save results')} onBack={()=>{setPendingSave(null);back();}}/>
+        <div className="scroll-body padded account-content">
+          <div className="account-intro">
+            <h2>{t('Save your results')}</h2>
+            <p>{t('Your analysis is ready. Keep it on this device, or sign in to sync it across your devices. An account is optional.')}</p>
+          </div>
+          <div className="save-choice-buttons">
+            <Button disabled={!pendingSave} onClick={saveOnDevice}>{t('Save on this device')}</Button>
+            <Button secondary disabled={!pendingSave} onClick={saveAndSignIn}>{t('Sign in to sync across devices')}</Button>
+          </div>
+          {!pendingSave && <p className="privacy-note" role="status">{t('Open a result to save it.')}</p>}
+        </div>
+      </div>}
+      {screen === 'reset-password' &&<ResetPassword onBack={back} onSignIn={()=>navigate('account')}/>}
       {screen === "sources" && <DataSources onBack={back} avatar={shownAvatar} navigate={navigate}/>}
       {screen === "subscription" && <Subscription signedIn={signedIn} onBack={back} onActivated={event=>{if(event==='purchase'&&!signedIn&&!linkPromptSeen()){markLinkPromptSeen();setLinkPrompt(true);}if(upgradeFlow)completeUpgrade();}} onSignIn={()=>{sessionStorage.setItem('yoeo-account-return','subscription');setAccountReturn('subscription');navigate('account');}}/>}
       {screen === "settings" && (

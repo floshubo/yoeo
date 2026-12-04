@@ -113,6 +113,9 @@
 .oauth-buttons { display:flex; flex-direction:column; gap:12px; }
 .oauth-buttons .button { width:100%; }
 .oauth-buttons .button + .button { margin-top:0; }
+.save-choice-buttons { display:flex; flex-direction:column; gap:12px; }
+.save-choice-buttons .button { width:100%; }
+.save-choice-buttons .button + .button { margin-top:0; }
 .oauth-logo { display:block; width:24px; height:24px; flex:none; object-fit:contain; }
 .oauth-logo.apple { width:48px; height:48px; margin:-12px; mix-blend-mode:multiply; }
 .provider-note { margin:8px 0 0!important; color:var(--neutral-600); font-size:12px; line-height:18px; text-align:center; }
